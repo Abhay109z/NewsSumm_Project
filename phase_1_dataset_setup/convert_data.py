@@ -4,14 +4,30 @@ import os
 import random
 
 def convert_excel_to_jsonl():
-    input_path = os.path.join("data", "newssumm dataset.xlsx")
-    
-    if not os.path.exists(input_path):
-        print(f"ERROR: {input_path} not found.")
+    candidates = [
+        os.path.join("data", "NewsSumm Dataset.xlsx"),
+        os.path.join("data", "newssumm dataset.xlsx"),
+        os.path.join("data", "NewsSumm Dataset.csv"),
+        os.path.join("data", "newssumm dataset.csv"),
+    ]
+    input_path = None
+    for c in candidates:
+        if os.path.exists(c):
+            input_path = c
+            break
+    if not input_path:
+        print("ERROR: No dataset file found in data/. Expected one of:", candidates)
         return
 
     print(f"Reading {input_path}...")
-    df = pd.read_excel(input_path)
+    try:
+        if input_path.lower().endswith(".xlsx"):
+            df = pd.read_excel(input_path)
+        else:
+            df = pd.read_csv(input_path)
+    except Exception as e:
+        print(f"ERROR reading {input_path}: {e}")
+        return
     
     clusters = []
     print("Processing rows...")

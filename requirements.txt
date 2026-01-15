@@ -1,8 +1,26 @@
-torch>=2.2
-transformers>=4.36
-tqdm>=4.66
-rouge-score>=0.1.2
-bert-score>=0.3.13
-pandas>=2.0
-matplotlib>=3.8
-peft>=0.11.0
+# Core scientific stack
+numpy
+pandas
+matplotlib
+seaborn
+
+# Hugging Face ecosystem
+transformers>=4.40.0
+datasets
+huggingface-hub
+accelerate
+sentencepiece
+
+# Evaluation metrics
+rouge-score
+bert-score
+
+# Training utilities
+torch
+torchvision
+torchaudio
+peft   # for LoRA/PEFT fine-tuning
+
+# Misc
+tqdm
+scikit-learn

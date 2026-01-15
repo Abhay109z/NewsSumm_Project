@@ -28,7 +28,9 @@ def train(args):
         return
     def encode(ds):
         items = []
-        for i in range(len(ds)):
+        limit = len(ds) if args.max_train_samples is None else args.max_train_samples if ds is train_ds else args.max_eval_samples
+        limit = min(len(ds), limit if limit else len(ds))
+        for i in range(limit):
             sample = ds[i]
             text = " </s> ".join([str(a) for a in sample['articles'] if a])
             enc = tokenizer(
@@ -74,7 +76,8 @@ def train(args):
         save_total_limit=1,
         remove_unused_columns=False,
         push_to_hub=False,
-        use_mps_device=True if torch.backends.mps.is_available() else False
+        use_mps_device=True if (torch.backends.mps.is_available() and args.device == "mps") else False,
+        no_cuda=True if args.device == "cpu" else False
     )
     trainer = Seq2SeqTrainer(
         model=model,
@@ -101,6 +104,9 @@ def main():
     p.add_argument("--lr", type=float, default=5e-5)
     p.add_argument("--input_length", type=int, default=4096)
     p.add_argument("--target_length", type=int, default=256)
+    p.add_argument("--max_train_samples", type=int, default=256)
+    p.add_argument("--max_eval_samples", type=int, default=64)
+    p.add_argument("--device", type=str, choices=["cpu","mps","cuda"], default="cpu")
     args = p.parse_args()
     os.makedirs(args.output_dir, exist_ok=True)
     train(args)

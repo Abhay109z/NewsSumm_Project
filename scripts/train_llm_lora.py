@@ -1,5 +1,7 @@
 import argparse
 import os
+import sys
+sys.path.append(os.getcwd())
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--base_model", type=str, default="meta-llama/Llama-2-7b-hf")
@@ -8,6 +10,8 @@ def main():
     p.add_argument("--output_dir", type=str, default="./models/llm_lora_out")
     p.add_argument("--input_length", type=int, default=4096)
     p.add_argument("--target_length", type=int, default=256)
+    p.add_argument("--max_train_samples", type=int, default=64)
+    p.add_argument("--max_eval_samples", type=int, default=16)
     args = p.parse_args()
     try:
         from transformers import AutoTokenizer, AutoModelForCausalLM
@@ -21,7 +25,14 @@ def main():
     if tok.pad_token_id is None:
         tok.pad_token_id = 0
     model = AutoModelForCausalLM.from_pretrained(args.base_model)
-    cfg = LoraConfig(r=args.rank, lora_alpha=args.alpha, target_modules=["q_proj","v_proj"])
+    target = ["q_proj","v_proj"]
+    try:
+        mt = getattr(model.config, "model_type", "")
+        if "gpt2" in mt:
+            target = ["c_attn"]
+    except Exception:
+        pass
+    cfg = LoraConfig(r=args.rank, lora_alpha=args.alpha, target_modules=target)
     model = get_peft_model(model, cfg)
     try:
         from phase_1_dataset_setup.newssumm_dataset import NewsSummDataset
@@ -40,8 +51,8 @@ def main():
         inputs = tok(prompt, max_length=args.input_length, truncation=True, padding=False, return_tensors="pt")
         labels = tok(s["summary"], max_length=args.target_length, truncation=True, padding=False, return_tensors="pt")
         return {"input_ids": inputs["input_ids"][0], "attention_mask": inputs["attention_mask"][0], "labels": labels["input_ids"][0]}
-    train_items = [format_sample(train_ds[i]) for i in range(min(len(train_ds), 1024))]
-    val_items = [format_sample(val_ds[i]) for i in range(min(len(val_ds), 128))]
+    train_items = [format_sample(train_ds[i]) for i in range(min(len(train_ds), args.max_train_samples))]
+    val_items = [format_sample(val_ds[i]) for i in range(min(len(val_ds), args.max_eval_samples))]
     class DS(torch.utils.data.Dataset):
         def __init__(self, data):
             self.data = data
