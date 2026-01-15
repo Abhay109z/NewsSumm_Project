@@ -13,7 +13,7 @@ os.environ["TOKENIZERS_PARALLELISM"] = "false"
 
 ALL_MODELS = [
     "led", "primera", "bigbird", "longt5",
-    "pegasus", "bart", "ul2", "prophetnet",
+    "pegasus", "bart", "prophetnet",
     "t5", "flant5"
 ]
 
