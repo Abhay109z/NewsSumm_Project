@@ -1,0 +1,11 @@
+{
+  "model_key": "led",
+  "input_length": 4096,
+  "target_length": 256,
+  "batch_size": 1,
+  "grad_accum": 4,
+  "epochs": 3,
+  "lr": 5e-5,
+  "seed": 42,
+  "gpu": "mps-or-cuda"
+}

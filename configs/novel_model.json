@@ -1,0 +1,10 @@
+{
+  "backbone": "google/long-t5-tglobal-base",
+  "lambda_salience": 0.01,
+  "input_length": 4096,
+  "target_length": 256,
+  "batch_size": 1,
+  "epochs": 1,
+  "seed": 42,
+  "gpu": "mps-or-cuda"
+}

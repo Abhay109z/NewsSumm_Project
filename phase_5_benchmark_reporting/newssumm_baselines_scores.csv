@@ -1,0 +1,11 @@
+model_name,params,context_len,training_type,ROUGE1,ROUGE2,ROUGEL,BERTScore
+led,beams=2;max_len=256,16384,baseline_inference,0.5474,0.3141,0.3669,0.8960
+primera,,0,baseline_inference,0.0000,0.0000,0.0000,0.0000
+bigbird,beams=2;max_len=256,4096,baseline_inference,0.0000,0.0000,0.0000,0.7741
+longt5,beams=2;max_len=256,1000000000000000019884624838656,baseline_inference,0.3360,0.1565,0.2319,0.8683
+pegasus,beams=2;max_len=256,1024,baseline_inference,0.4093,0.1510,0.2254,0.8704
+bart,beams=2;max_len=256,1000000000000000019884624838656,baseline_inference,0.3764,0.1876,0.2632,0.8845
+distilbart,beams=2;max_len=256,1024,baseline_inference,0.3738,0.1450,0.2405,0.8665
+prophetnet,,0,baseline_inference,0.0000,0.0000,0.0000,0.0000
+t5,beams=2;max_len=256,1000000000000000019884624838656,baseline_inference,0.3662,0.1620,0.2438,0.8681
+flant5,beams=2;max_len=256,512,baseline_inference,0.3052,0.1129,0.2020,0.8661
