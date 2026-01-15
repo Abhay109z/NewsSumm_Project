@@ -15,9 +15,12 @@ def main():
         plt.figure(figsize=(10,5))
         d = df.sort_values(metric, ascending=False)
         if df_ci is not None:
-            dd = df_ci.set_index("model_name").loc[d["model_name"]]
-            yerr = (dd[f"{metric}_CI_HIGH"] - dd[f"{metric}_CI_LOW"]) / 2.0
-            plt.bar(d["model_name"], d[metric], yerr=yerr, capsize=4)
+            ci_idx = df_ci.set_index("model_name")
+            common = [m for m in d["model_name"] if m in ci_idx.index]
+            d = d.set_index("model_name").loc[common].reset_index()
+            dd = ci_idx.loc[common]
+            yerr = (dd[f"{metric}_CI_HIGH"].values - dd[f"{metric}_CI_LOW"].values) / 2.0
+            plt.bar(d["model_name"].values, d[metric].values, yerr=yerr, capsize=4)
         else:
             d.plot(x="model_name", y=metric, kind="bar", legend=False)
         plt.tight_layout()
